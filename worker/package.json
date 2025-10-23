@@ -1,0 +1,20 @@
+{
+  "name": "financial-management-worker",
+  "version": "1.0.0",
+  "description": "A background worker for processing financial management tasks.",
+  "main": "src/worker.ts",
+  "scripts": {
+    "start": "ts-node src/worker.ts",
+    "build": "tsc",
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "dependencies": {
+    "typescript": "^4.5.4",
+    "ts-node": "^10.4.0",
+    "axios": "^0.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^16.11.7"
+  },
+  "license": "MIT"
+}
