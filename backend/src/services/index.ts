@@ -1,4 +1,11 @@
-import { TransactionService } from './transactionService';
-import { UserService } from './userService';
+import { transactionService } from './transactionService';
+import { userService } from './userService';
 
-export { TransactionService, UserService };
+// Re-export con los nombres que el resto del código espera
+export const TransactionService = transactionService;
+export const UserService = userService;
+
+export default {
+  TransactionService,
+  UserService
+};

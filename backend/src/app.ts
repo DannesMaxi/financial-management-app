@@ -1,16 +1,25 @@
 import express from 'express';
-import { setRoutes } from './routes/index';
+import dotenv from 'dotenv';
+import setRoutes from './routes';
+import { waitForDB } from './db';
 
+dotenv.config();
 const app = express();
-const PORT = process.env.PORT || 3000;
-
-// Middleware
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 
-// Set up routes
 setRoutes(app);
 
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
+const port = Number(process.env.PORT || 3000);
+
+async function start() {
+  // Espera a que la BD esté lista antes de arrancar el servidor
+  await waitForDB(20, 1500);
+  app.listen(port, () => {
+    console.log(`Backend listening on port ${port}`);
+  });
+}
+
+start().catch((err) => {
+  console.error('Failed to start app', err);
+  process.exit(1);
 });

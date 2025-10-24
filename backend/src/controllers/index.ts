@@ -1,28 +1,45 @@
+import { Request, Response } from 'express';
+import { transactionService } from '../services/transactionService';
+import { userService } from '../services/userService';
+
 class IndexController {
-    public async getFinancialData(req, res) {
-        // Logic to retrieve financial data
-        res.send("Financial data retrieved successfully.");
+  async getTransactions(req: Request, res: Response) {
+    try {
+      const items = await transactionService.list();
+      return res.json(items);
+    } catch (err: any) {
+      console.error('getTransactions error:', err);
+      return res.status(500).json({ error: 'Failed to fetch transactions', detail: err.message });
     }
+  }
 
-    public async createTransaction(req, res) {
-        // Logic to create a new transaction
-        res.send("Transaction created successfully.");
+  async createTransaction(req: Request, res: Response) {
+    try {
+      const created = await transactionService.create(req.body);
+      return res.status(201).json(created);
+    } catch (err) {
+      return res.status(500).json({ error: 'Failed to create transaction' });
     }
+  }
 
-    public async updateTransaction(req, res) {
-        // Logic to update an existing transaction
-        res.send("Transaction updated successfully.");
+  async getAccounts(req: Request, res: Response) {
+    try {
+      const items = await userService.list();
+      return res.json(items);
+    } catch (err: any) {
+      console.error('getAccounts error:', err);
+      return res.status(500).json({ error: 'Failed to fetch accounts', detail: err.message });
     }
+  }
 
-    public async deleteTransaction(req, res) {
-        // Logic to delete a transaction
-        res.send("Transaction deleted successfully.");
+  async createAccount(req: Request, res: Response) {
+    try {
+      const created = await userService.create(req.body);
+      return res.status(201).json(created);
+    } catch (err) {
+      return res.status(500).json({ error: 'Failed to create account' });
     }
-
-    public async getReports(req, res) {
-        // Logic to retrieve financial reports
-        res.send("Financial reports retrieved successfully.");
-    }
+  }
 }
 
 export default IndexController;

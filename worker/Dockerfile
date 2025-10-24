@@ -1,19 +1,31 @@
-FROM node:14
-
-# Set the working directory
+FROM node:18-alpine AS builder
 WORKDIR /usr/src/app
 
-# Copy package.json and package-lock.json
 COPY package*.json ./
 
-# Install dependencies
-RUN npm install
+RUN set -eux; \
+  if [ -f package-lock.json ]; then \
+    npm ci --silent --no-audit --no-fund; \
+  else \
+    npm install --silent --no-audit --no-fund; \
+  fi
 
-# Copy the rest of the application code
-COPY ./src ./src
+COPY tsconfig.json ./
+COPY src ./src
+RUN npm run build
 
-# Expose the port the app runs on
-EXPOSE 3000
+FROM node:18-alpine AS runner
+WORKDIR /usr/src/app
 
-# Command to run the worker
-CMD ["node", "src/worker.js"]
+COPY package*.json ./
+RUN set -eux; \
+  if [ -f package-lock.json ]; then \
+    npm ci --omit=dev --silent --no-audit --no-fund; \
+  else \
+    npm install --omit=dev --silent --no-audit --no-fund; \
+  fi
+
+COPY --from=builder /usr/src/app/dist ./dist
+
+# Ajusta el path si tu build genera otro archivo
+CMD ["node", "dist/worker.js"]
